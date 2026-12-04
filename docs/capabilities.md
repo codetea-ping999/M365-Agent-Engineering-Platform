@@ -34,3 +34,9 @@
 公式の一覧操作は最小権限として `Sites.Read.All` を挙げている。個人アカウントの委任は非対応。アプリケーション権限には管理者同意が必要で、委任の同意方法はテナント設定も確認する。接続前に、より狭い [サイト単位の Selected 権限](https://learn.microsoft.com/en-us/graph/permissions-selected-overview) がこの操作に使えるかを隔離テナントで確認し、利用する権限・同意者・対象製品のライセンスを記録する。権限を広げる判断は別途承認を得る。
 
 実通信と認証は後続の作業。接続前に、適切な認証が得られたテナントと承認済みサイトの組み合わせを確認し、リダイレクトを拒否するトランスポートを用意する。隔離テナントの合成リストで一覧と継続URLを確認し、対象外サイトと権限失効時に拒否されることを合格条件とする。PAC CLI、`doctor`、実サービスの権限とライセンスは未検証。
+
+## Phase 1A: PAC 読み取りコマンドのオフライン契約
+
+`pac.dataverse.solution_list` は [pac solution list](https://learn.microsoft.com/en-us/power-platform/developer/cli/reference/solution#pac-solution-list) の候補で、環境IDを `--environment` に明示し `--json` を指定する。`SolutionListContract` は事前設定されたテナントID、環境ID、`sandbox` の完全一致で固定引数を返し、任意コマンドや本番環境を拒否する。コマンドの組み立てのみで、PAC実行・認証・ネットワーク接続は行わない。
+
+設定された文字列の一致は、PACの認証先テナントや環境種別を検証した証拠ではない。実行器を追加する前に、信頼できる方法で認証先と環境種別を照合し、出力JSONの実形式、対象権限、ライセンス、タイムアウト、秘密の非出力を隔離環境で確認する。検証できない場合は実行しない。
