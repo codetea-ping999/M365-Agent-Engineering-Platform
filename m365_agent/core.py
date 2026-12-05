@@ -2,6 +2,8 @@
 from dataclasses import dataclass, asdict
 from datetime import datetime, timezone
 
+from .planning import plan
+
 
 @dataclass(frozen=True)
 class Capability:
@@ -16,6 +18,8 @@ REGISTRY = tuple(Capability(product) for product in (
 
 
 def execute(operation: str, product: str, environment: str = "mock") -> dict:
+    if operation == "plan" and environment == "mock":
+        return plan(product)
     capability = next((c for c in REGISTRY if c.product == product
                        and c.operation == operation), None)
     allowed = environment == "mock" and capability is not None
