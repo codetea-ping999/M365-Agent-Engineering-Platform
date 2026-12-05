@@ -7,7 +7,8 @@ def plan(request: str) -> dict:
     text = request.strip()
     lowered = text.casefold()
     meeting = "会議室" in text or ("meeting" in lowered and "room" in lowered)
-    if not meeting:
+    booking = any(term in lowered for term in ("予約", "貸出", "booking", "book", "reserv"))
+    if not meeting or not booking:
         return {
             "status": "needs_clarification", "mode": "offline", "request": text,
             "questions": ["対象業務と達成したい結果を具体化してください。"],
@@ -18,6 +19,7 @@ def plan(request: str) -> dict:
         "goal": "会議室予約の要件を確認し、実装案を比較する。",
         "constraints": ["実環境の権限・ライセンス・同時利用規模は未確認。"],
         "questions": [
+            "以下の候補や受入テストはひな形です。必要なものと対象外のものを確認してください。",
             "対象利用者、予約単位、キャンセル権限を教えてください。",
             "同時予約時の整合性、通知先、監査と保存期間の要件は何ですか。",
             "既存製品、ライセンス、費用、性能の制約を確認できますか。",

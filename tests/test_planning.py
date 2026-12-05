@@ -18,7 +18,9 @@ class PlanningTests(unittest.TestCase):
         self.assertTrue(any("重複" in test for test in result["acceptance_tests"]))
 
     def test_other_requests_and_invalid_input_do_not_fabricate_a_plan(self):
-        self.assertEqual(plan("経費を管理したい")["status"], "needs_clarification")
+        for request in ("経費を管理したい", "会議室の清掃を管理したい", "meeting room cleaning"):
+            with self.subTest(request=request):
+                self.assertEqual(plan(request)["status"], "needs_clarification")
         for request in ("", " ", "x" * 2001):
             self.assertEqual(plan(request)["status"], "invalid_request")
 
